@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes, viewport-fit=cover">
+  <title>MISHI CALC • glass calculator</title>
+  <!-- Google Font for modern look (Inter) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,600;14..32,700&display=swap" rel="stylesheet">
+  <style>
+    /* ----- RESET & GLOBAL ----- */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at 10% 30%, #1e3c72, #2a5298, #0f2027);
+      background-size: 300% 300%;
+      animation: gradientShift 12s ease infinite;
+      padding: 1rem;
+    }
+
+    @keyframes gradientShift {
+      0% { background-position: 0% 0%; }
+      50% { background-position: 100% 100%; }
+      100% { background-position: 0% 0%; }
+    }
+
+    /* ----- MAIN CARD – GLASSMORPHISM + NEUMORPHISM TOUCH ----- */
+    .calculator {
+      width: 100%;
+      max-width: 400px;
+      background: rgba(255, 255, 255, 0.15);
+      backdrop-filter: blur(18px) saturate(180%);
+      -webkit-backdrop-filter: blur(18px) saturate(180%);
+      border-radius: 3rem 3rem 2.5rem 2.5rem;
+      box-shadow: 0 30px 50px rgba(0, 0, 0, 0.5),
+                  inset 0 2px 3px rgba(255, 255, 255, 0.4),
+                  inset 0 -4px 6px rgba(0, 0, 0, 0.3);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      padding: 2rem 1.2rem 1.8rem;
+      transition: all 0.2s ease;
+    }
+
+    /* ----- BRANDING ----- */
+    .brand {
+      text-align: center;
+      margin-bottom: 1rem;
+      font-weight: 600;
+      font-size: 2rem;
+      letter-spacing: 3px;
+      word-spacing: 6px;
+      color: white;
+      text-shadow: 0 8px 20px rgba(0, 0, 0, 0.5), 0 0 8px rgba(255,255,240,0.7);
+      background: linear-gradient(135deg, #f5f0e7, #fffcdc);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      filter: drop-shadow(2px 4px 8px black);
+    }
+
+    /* ----- DISPLAY – GLASS PANEL ----- */
+    .display-container {
+      background: rgba(10, 20, 30, 0.5);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-radius: 2rem;
+      padding: 1rem 1.5rem;
+      margin-bottom: 2rem;
+      box-shadow: inset 0 8px 12px rgba(0,0,0,0.5), 0 10px 18px rgba(0,0,0,0.3);
+      border: 1px solid rgba(255,255,255,0.15);
+    }
+
+    #display {
+      width: 100%;
+      background: transparent;
+      border: none;
+      outline: none;
+      color: white;
+      font-size: 2.8rem;
+      font-weight: 500;
+      text-align: right;
+      letter-spacing: 1px;
+      line-height: 1.2;
+      text-shadow: 0 0 12px rgba(255,255,240,0.6);
+      caret-color: rgba(255,255,255,0.5);
+    }
+
+    #display::placeholder {
+      color: rgba(255,255,255,0.4);
+      font-weight: 300;
+    }
+
+    /* ----- BUTTON GRID – TOUCH FRIENDLY (FINGER SIZE) ----- */
+    .buttons {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0.9rem;
+    }
+
+    /* ----- MODERN BUTTON – GLASS / NEUMORPH HYBRID ----- */
+    .btn {
+      background: rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border: none;
+      padding: 1.4rem 0.2rem;
+      border-radius: 2rem;
+      font-size: 1.8rem;
+      font-weight: 600;
+      color: white;
+      text-shadow: 0 4px 8px black;
+      box-shadow: 0 12px 18px -8px rgba(0,0,0,0.5),
+                  0 -4px 6px -2px rgba(255,255,255,0.2) inset,
+                  0 6px 8px -4px rgba(255,255,255,0.3) inset;
+      transition: all 0.15s cubic-bezier(0.2, 0.9, 0.3, 1.2);
+      cursor: pointer;
+      user-select: none;
+      touch-action: manipulation;
+      min-height: 5.2rem;          /* consistent tap area */
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* special operator styling */
+    .btn.operator {
+      background: rgba(250, 180, 60, 0.35);
+      color: #fff7e6;
+      font-weight: 700;
+      box-shadow: 0 12px 18px -8px rgba(0,0,0,0.6), 0 0 12px #fbb03b80 inset;
+    }
+
+    .btn.equals {
+      background: rgba(60, 180, 220, 0.55);
+      backdrop-filter: blur(10px);
+      color: white;
+      font-weight: 700;
+      box-shadow: 0 12px 20px -6px #00a8ff, 0 0 20px #4ab5ff inset;
+    }
+
+    .btn.delete, .btn.clear {
+      background: rgba(220, 90, 90, 0.4);
+      font-weight: 600;
+    }
+
+    /* ----- PRESS/CLICK ANIMATION (GLOW + SCALE) ----- */
+    .btn:active {
+      transform: scale(0.92);
+      box-shadow: 0 4px 12px rgba(255, 255, 255, 0.6), 0 0 24px #ffffffcc;
+      background: rgba(255, 255, 255, 0.3);
+      backdrop-filter: blur(4px);
+      transition: 0.05s;
+    }
+
+    .btn.operator:active {
+      background: rgba(255, 200, 100, 0.6);
+      box-shadow: 0 0 32px #fec260;
+    }
+
+    .btn.equals:active {
+      background: rgba(100, 220, 255, 0.8);
+      box-shadow: 0 0 42px #4ab5ff, 0 4px 8px white;
+    }
+
+    /* hover effect (still nice on touch, non‑intrusive) */
+    .btn:hover {
+      background: rgba(255, 255, 255, 0.2);
+    }
+
+    /* ----- SPECIAL FINE‑TUNING FOR MOBILE ----- */
+    @media (max-width: 360px) {
+      .btn {
+        font-size: 1.5rem;
+        padding: 1.2rem 0;
+      }
+      #display {
+        font-size: 2.2rem;
+      }
+      .brand {
+        font-size: 1.8rem;
+      }
+    }
+
+    /* no horizontal overflow guaranteed */
+    html, body {
+      max-width: 100%;
+      overflow-x: hidden;
+    }
+
+    /* delete icon (⌫) fine by itself */
+  </style>
+</head>
+<body>
+  <div class="calculator">
+    <!-- title "MISHI CALC" with style -->
+    <div class="brand">MISHI CALC</div>
+
+    <!-- display area -->
+    <div class="display-container">
+      <input type="text" id="display" readonly placeholder="0" value="0" inputmode="none">
+    </div>
+
+    <!-- button grid -->
+    <div class="buttons" id="button-grid">
+      <!-- row 1 -->
+      <button class="btn clear" data-action="clear">C</button>
+      <button class="btn delete" data-action="delete">⌫</button>
+      <button class="btn operator" data-value="%">%</button>
+      <button class="btn operator" data-value="÷">÷</button>
+
+      <!-- row 2 -->
+      <button class="btn" data-value="7">7</button>
+      <button class="btn" data-value="8">8</button>
+      <button class="btn" data-value="9">9</button>
+      <button class="btn operator" data-value="×">×</button>
+
+      <!-- row 3 -->
+      <button class="btn" data-value="4">4</button>
+      <button class="btn" data-value="5">5</button>
+      <button class="btn" data-value="6">6</button>
+      <button class="btn operator" data-value="-">−</button>
+
+      <!-- row 4 -->
+      <button class="btn" data-value="1">1</button>
+      <button class="btn" data-value="2">2</button>
+      <button class="btn" data-value="3">3</button>
+      <button class="btn operator" data-value="+">+</button>
+
+      <!-- row 5: zero spans two columns? but we want large, so use two cells + . + equals -->
+      <button class="btn" data-value="0" style="grid-column: span 2;">0</button>
+      <button class="btn" data-value=".">.</button>
+      <button class="btn equals" data-action="equals">=</button>
+    </div>
+  </div>
+
+  <script>
+    (function() {
+      "use strict";
+
+      // ----- GET ELEMENTS -----
+      const display = document.getElementById('display');
+      const buttons = document.querySelectorAll('.btn');
+
+      // ----- STATE -----
+      let currentInput = '0';           // what's shown on display
+      let pendingExpression = '';       // stored expression for evaluation (uses internal operators)
+      let lastActionWasEquals = false;
+
+      // ----- HELPER: UPDATE DISPLAY (with friendly format) -----
+      function updateDisplay(value) {
+        display.value = value.slice(0, 14);   // prevent overflow on small screen
+      }
+
+      // ----- CLEAN EXPRESSION FOR eval (replace ×,÷ with *,/ and handle % ) -----
+      function prepareExpression(expr) {
+        // replace visual operators with JS operators
+        let cooked = expr.replace(/×/g, '*').replace(/÷/g, '/').replace(/−/g, '-');
+        // percentage handling: replace e.g. "50%10" but we keep it simple: % is applied to preceding number.
+        // but better: the % button will insert /100 * , we treat as operator?
+        // we do a custom replace: replace "x%" with "x/100" BUT only if % is standalone in expression.
+        // we'll handle % on the fly in evaluate.
+        return cooked;
+      }
+
+      // ----- EVALUATE EXPRESSION SAFELY -----
+      function safeEvaluate(expr) {
+        // if expression ends with operator or is empty, return current input?
+        if (!expr || /[+\-*/÷×%]$/.test(expr) || /^[÷×%+−]/.test(expr)) {
+          return { success: false, value: display.value };
+        }
+        try {
+          // replace ÷,×,− for eval
+          let jsExpr = expr.replace(/×/g, '*').replace(/÷/g, '/').replace(/−/g, '-');
+          // handle percentage sign: replace "x%" with "x/100", but only if % found
+          // simple approach: split by % and rejoin with /100 * (basic)
+          // but the user may chain: 50%10 → we'll treat as 50/100*10
+          if (jsExpr.includes('%')) {
+            // we replace "number%" with "(number/100)" and keep the rest
+            // this is a very simplified version; but for a basic calculator it's ok
+            jsExpr = jsExpr.replace(/(\d+(\.\d+)?)%/g, '($1/100)');
+          }
+          // eslint-disable-next-line no-eval
+          const result = eval(jsExpr);
+          if (isNaN(result) || !isFinite(result)) throw new Error('Math error');
+          return { success: true, value: result.toString() };
+        } catch (e) {
+          return { success: false, value: 'Error' };
+        }
+      }
+
+      // ----- APPEND VALUE TO EXPRESSION (handling decimal & leading zero) -----
+      function appendCharacter(char) {
+        if (lastActionWasEquals) {
+          // start fresh after equals
+          pendingExpression = '';
+          currentInput = '0';
+          lastActionWasEquals = false;
+        }
+
+        if (char === '.') {
+          // avoid multiple decimals in current number (simple)
+          const parts = pendingExpression.split(/[+\-÷×%]/); // split by operators
+          const lastPart = parts[parts.length - 1];
+          if (lastPart.includes('.')) return; // already has decimal
+          if (lastPart === '') {
+            // if after operator, we add 0.
+            pendingExpression += '0.';
+            currentInput = '0.';
+            updateDisplay(currentInput);
+            return;
+          }
+        }
+
+        // handle initial zero
+        if (currentInput === '0' && char !== '.' && !isOperator(char)) {
+          // replace 0 with new digit
+          pendingExpression = pendingExpression.slice(0, -1) + char; // replace last '0'?
+          // simpler: rebuild expression
+          if (pendingExpression === '' || pendingExpression.endsWith('0')) {
+            // if expression is just "0", replace
+            pendingExpression = pendingExpression.slice(0, -1) + char;
+          } else {
+            pendingExpression += char;
+          }
+          currentInput = char;
+          updateDisplay(currentInput);
+          return;
+        }
+
+        pendingExpression += char;
+        // update currentInput: if char is operator, reset currentInput tracking? we just show expr
+        if (isOperator(char)) {
+          currentInput = char;
+        } else {
+          currentInput = pendingExpression.split(/[+\-÷×%]/).pop() || char;
+        }
+        updateDisplay(pendingExpression);
+      }
+
+      function isOperator(ch) {
+        return ['+', '−', '×', '÷', '%'].includes(ch);
+      }
+
+      // ----- HANDLE BUTTON CLICKS -----
+      function handleButtonClick(event) {
+        const btn = event.currentTarget;
+        const action = btn.dataset.action;   // custom actions: clear, delete, equals
+        const value = btn.dataset.value;      // number, operator, dot
+
+        // clear all
+        if (action === 'clear') {
+          currentInput = '0';
+          pendingExpression = '';
+          updateDisplay('0');
+          lastActionWasEquals = false;
+          return;
+        }
+
+        // delete (⌫) – remove last character
+        if (action === 'delete') {
+          if (lastActionWasEquals) {
+            // if after equals, clear instead
+            currentInput = '0';
+            pendingExpression = '';
+            updateDisplay('0');
+            lastActionWasEquals = false;
+            return;
+          }
+          if (pendingExpression.length > 0) {
+            pendingExpression = pendingExpression.slice(0, -1);
+          }
+          if (pendingExpression === '') {
+            currentInput = '0';
+            updateDisplay('0');
+          } else {
+            // extract last number for currentInput (not perfect but ok)
+            const parts = pendingExpression.split(/[+\-÷×%]/);
+            currentInput = parts[parts.length - 1] || '0';
+            updateDisplay(pendingExpression);
+          }
+          return;
+        }
+
+        // equals =
+        if (action === 'equals') {
+          if (pendingExpression === '' || pendingExpression === '0') return;
+          // check if ends with operator – then ignore last char
+          let exprToEval = pendingExpression;
+          while (exprToEval.length && /[+\-÷×%]$/.test(exprToEval)) {
+            exprToEval = exprToEval.slice(0, -1);
+          }
+          if (!exprToEval) return;
+
+          const evalResult = safeEvaluate(exprToEval);
+          if (evalResult.success) {
+            // show result, store as pending for possible continuation
+            pendingExpression = evalResult.value;
+            currentInput = evalResult.value;
+            updateDisplay(evalResult.value);
+            lastActionWasEquals = true;
+          } else {
+            updateDisplay('Error');
+            pendingExpression = '';
+            currentInput = '0';
+            lastActionWasEquals = false;
+          }
+          return;
+        }
+
+        // regular value (number, operator, dot, %)
+        if (value !== undefined) {
+          // if lastActionWasEquals and we type a number, start fresh expression with that number
+          if (lastActionWasEquals && !isOperator(value) && value !== '%') {
+            pendingExpression = value;
+            currentInput = value;
+            updateDisplay(value);
+            lastActionWasEquals = false;
+            return;
+          } else if (lastActionWasEquals && (isOperator(value) || value === '%')) {
+            // operator after equals: use previous result as start
+            pendingExpression = currentInput + value;
+            lastActionWasEquals = false;
+            updateDisplay(pendingExpression);
+            return;
+          }
+          appendCharacter(value);
+        }
+      }
+
+      // ----- KEYBOARD SUPPORT (extra modern) -----
+      function handleKeyboard(e) {
+        const key = e.key;
+        const allowedKeys = {
+          '0':'0','1':'1','2':'2','3':'3','4':'4','5':'5','6':'6','7':'7','8':'8','9':'9',
+          '.':'.','%':'%','+':'+','-':'−','*':'×','/':'÷',   // map * and / to visual operators
+          'Enter':'=','=':'=','Backspace':'delete','Escape':'clear','Delete':'clear',
+          'c':'clear','C':'clear'
+        };
+        const action = allowedKeys[key];
+        if (!action) return;
+
+        e.preventDefault();   // avoid page zoom / refresh
+
+        if (action === 'clear') {
+          document.querySelector('.btn.clear').click();
+        } else if (action === 'delete') {
+          document.querySelector('.btn.delete').click();
+        } else if (action === '=') {
+          document.querySelector('.btn.equals').click();
+        } else {
+          // find button with matching data-value (also need to map operators)
+          let searchValue = action;
+          if (action === '−') searchValue = '-';    // but we store data-value="-"
+          if (action === '×') searchValue = '×';
+          if (action === '÷') searchValue = '÷';
+          if (action === '+') searchValue = '+';
+          if (action === '%') searchValue = '%';
+          const btn = Array.from(buttons).find(b => b.dataset.value === searchValue);
+          if (btn) btn.click();
+        }
+      }
+
+      // ----- ATTACH EVENT LISTENERS -----
+      buttons.forEach(btn => btn.addEventListener('click', handleButtonClick));
+      window.addEventListener('keydown', handleKeyboard);
+
+      // minor initialisation
+      updateDisplay('0');
+    })();
+  </script>
+</body>
+</html>
